@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Chi Tiêu</title>
+<style>
+body{font-family:Arial;background:#f4f6fb;margin:0;padding:15px}
+.container{max-width:420px;margin:auto;background:#fff;padding:15px;border-radius:12px}
+input,textarea,button{width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #ccc}
+button{background:#0d65d6;color:#fff;font-size:16px;font-weight:bold}
+img{max-width:100%;margin-top:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>📒 Ghi chép chi tiêu</h2>
+
+
+<input type="date" id="date">
+<input type="text" id="content" placeholder="Nội dung chi">
+<input type="number" id="amount" placeholder="Số tiền">
+<textarea id="note" placeholder="Ghi chú"></textarea>
+<input type="file" id="image" accept="image/*" capture="environment">
+
+
+<button onclick="submitData()">💾 Lưu chi tiêu</button>
+<p id="msg"></p>
+<img id="preview">
+</div>
+
+
+<script>
+const API_URL = 'PASTE_WEB_APP_URL_HERE';
+
+
+function submitData(){
+const date = document.getElementById('date').value;
+const content = document.getElementById('content').value;
+const amount = document.getElementById('amount').value;
+const note = document.getElementById('note').value;
+const imgInput = document.getElementById('image');
+
+
+if(!date || !content || !amount){
+document.getElementById('msg').innerText = '⚠️ Nhập đủ thông tin';
+return;
+}
+
+
+if(imgInput.files[0]){
+const reader = new FileReader();
+reader.onload = function(){
+send(reader.result);
+}
+reader.readAsDataURL(imgInput.files[0]);
+}else{
+send('');
+}
+
+
+function send(base64){
+fetch(API_URL,{
+method:'POST',
+body:JSON.stringify({
+date:date,
+content:content,
+amount:amount,
+note:note,
+image:base64
+})
+})
+.then(r=>r.json())
+.then(d=>{
+if(d.status=='success'){
+document.getElementById('msg').innerText='✅ Đã lưu thành công';
+document.getElementById('preview').src = base64;
+}
+})
+}
+}
+</script>
+</body>
+</html>
